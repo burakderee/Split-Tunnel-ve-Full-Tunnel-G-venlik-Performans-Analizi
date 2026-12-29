@@ -1,0 +1,5 @@
+﻿Strateji ID,Strateji Adı,Yönlendirme Modeli,Güvenlik (0-100),Görünürlük (0-100),Bant Genişliği (0-100),DNS Sızıntı Riski,Ortalama SaaS Gecikmesi (ms),VPN Gateway Yükü (%),Erişim Kontrolü
+full_tunnel,Full Tunnel (Tam Tünel),0.0.0.0/0 ve ::/0 (Tüm trafik VPN üzerinden),95.0,96.0,35.0,Çok Düşük (Kill-switch ile %0),92.0,88.0,Merkezi (NGFW + SWG + DLP + IDS/IPS)
+split_include,Split Tunnel — Split-Include (Yalnızca Kurumsal Trafik),Yalnızca tanımlı kurumsal IP blokları (örn. 10.10.0.0/16) VPN üzerinden,55.0,42.0,95.0,Yüksek (NRPT/Split-DNS yoksa %65+),22.0,24.0,Kısmi (Yalnızca kurumsal alt ağlar merkezi denetimde)
+split_exclude,Split Tunnel — Split-Exclude (Güvenilir SaaS Hariç Tam Tünel),Güvenilir SaaS IP/uygulamaları hariç tüm trafik VPN üzerinden,78.0,74.0,76.0,Düşük-Orta (Split-DNS ile %12),28.0,46.0,Yüksek (Bilinmeyen tüm internet trafiği merkezi denetimde)
+hybrid_ztna,Hibrit Dinamik Tünel (Split-Exclude + SASE/ZTNA + Zorunlu DNS),Uygulama bazlı ZTNA + Bulut SWG/DNS + Kurumsal Split-DNS/NRPT,90.0,88.0,86.0,Çok Düşük (DoH/DoT + NRPT ile %2),26.0,35.0,Uygulama Bazlı Zero Trust + Bulut SWG + EDR

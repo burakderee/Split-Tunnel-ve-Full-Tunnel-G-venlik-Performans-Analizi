@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Split Tunnel ve Full Tunnel Güvenlik/Performans Analizi — Laboratuvar</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Ağ Güvenliği & Performans Laboratuvarı</span>
+      <h1>Split Tunnel ve Full Tunnel Güvenlik/Performans Analizi</h1>
+      <p class="subtitle">
+        DNS sızıntısı, gecikme (latency), erişim kontrolü ve <strong>Strateji Seçim Matrisi</strong>
+        (Güvenlik, Görünürlük, Bant Genişliği) için etkileşimli karar destek ve simülasyon arayüzü.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. Strateji Seçim Matrisi -->
+    <section class="card" id="matrix-section">
+      <div class="section-header">
+        <h2>1. Strateji Seçim Matrisi (Güvenlik, Görünürlük, Bant Genişliği)</h2>
+        <label class="toggle-label">
+          <input type="checkbox" id="traditionalOnly" />
+          <span>Yalnızca Geleneksel VPN (ZTNA Hariç)</span>
+        </label>
+      </div>
+
+      <div class="presets">
+        <button class="preset-btn" data-sec="50" data-vis="35" data-bw="15" data-name="Finans / Bankacılık (Regüle)">Finans / Bankacılık</button>
+        <button class="preset-btn" data-sec="35" data-vis="25" data-bw="40" data-name="Hibrit Kurumsal Ofis">Hibrit Kurumsal Ofis</button>
+        <button class="preset-btn" data-sec="25" data-vis="20" data-bw="55" data-name="Yazılım Geliştirme & DevOps">Yazılım & DevOps</button>
+        <button class="preset-btn" data-sec="40" data-vis="30" data-bw="30" data-name="Modern Zero Trust / SASE">Zero Trust / SASE</button>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-box">
+          <div class="slider-label">
+            <span>🛡️ Güvenlik Ağırlığı</span>
+            <strong id="secVal">40%</strong>
+          </div>
+          <input type="range" id="secSlider" min="0" max="100" value="40" />
+        </div>
+        <div class="slider-box">
+          <div class="slider-label">
+            <span>👁️ Görünürlük Ağırlığı</span>
+            <strong id="visVal">30%</strong>
+          </div>
+          <input type="range" id="visSlider" min="0" max="100" value="30" />
+        </div>
+        <div class="slider-box">
+          <div class="slider-label">
+            <span>⚡ Bant Genişliği Ağırlığı</span>
+            <strong id="bwVal">30%</strong>
+          </div>
+          <input type="range" id="bwSlider" min="0" max="100" value="30" />
+        </div>
+      </div>
+
+      <div id="recommendationBanner" class="recommendation-banner"></div>
+
+      <div class="table-wrap">
+        <table id="matrixTable">
+          <thead>
+            <tr>
+              <th>Sıra</th>
+              <th>Tünel Stratejisi</th>
+              <th>Güvenlik</th>
+              <th>Görünürlük</th>
+              <th>Bant Genişliği</th>
+              <th>Ağırlıklı Skor</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. DNS Sızıntısı Laboratuvarı -->
+    <section class="card" id="dns-section">
+      <div class="section-header">
+        <h2>2. DNS Sızıntısı (DNS Leak) Laboratuvar Simülasyonu</h2>
+        <div class="controls-inline">
+          <select id="dnsStrategy">
+            <option value="full_tunnel">Full Tunnel (Tam Tünel)</option>
+            <option value="split_include" selected>Split-Include (Yalnızca Kurumsal)</option>
+            <option value="split_exclude">Split-Exclude (SaaS Hariç)</option>
+            <option value="hybrid_ztna">Hibrit ZTNA + DoH/NRPT</option>
+          </select>
+          <label class="toggle-label">
+            <input type="checkbox" id="dnsMitigation" />
+            <span>NRPT / Kill-Switch Koruması</span>
+          </label>
+        </div>
+      </div>
+      <div id="dnsSummary" class="kpi-row"></div>
+      <div class="table-wrap">
+        <table id="dnsTable">
+          <thead>
+            <tr>
+              <th>Alan Adı</th>
+              <th>Kategori</th>
+              <th>Çözümleyici (Resolver)</th>
+              <th>Tünel İçi</th>
+              <th>Durum</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Gecikme ve Bant Genişliği -->
+    <section class="card" id="latency-section">
+      <div class="section-header">
+        <h2>3. Gecikme (RTT), Hairpinning ve VPN Gateway Yükü</h2>
+        <div class="controls-inline">
+          <label>Kullanıcı: <strong id="usersVal">500</strong>
+            <input type="range" id="usersSlider" min="100" max="1200" step="50" value="500" />
+          </label>
+          <select id="protocolSelect">
+            <option value="wireguard" selected>WireGuard</option>
+            <option value="ipsec">IPSec / IKEv2</option>
+            <option value="openvpn">OpenVPN (UDP)</option>
+          </select>
+        </div>
+      </div>
+      <div id="latencyBars" class="bars-container"></div>
+    </section>
+
+    <!-- 4. Erişim Kontrolü Matrisi -->
+    <section class="card" id="access-section">
+      <h2>4. Erişim Kontrolü ve SOC Görünürlük Karşılaştırması</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Trafik Tipi / Hedef</th>
+              <th>Full Tunnel</th>
+              <th>Split-Include</th>
+              <th>Split-Exclude</th>
+              <th>Hibrit ZTNA</th>
+            </tr>
+          </thead>
+          <tbody id="accessTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Split Tunnel ve Full Tunnel Güvenlik/Performans Analizi — Tasarım ve Laboratuvar Uygulaması</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+{
+  "project": "Split Tunnel ve Full Tunnel Güvenlik/Performans Analizi",
+  "version": "1.0.0",
+  "criteria": [
+    {
+      "id": "security",
+      "name": "Güvenlik",
+      "description": "DNS sızıntı koruması, merkezi güvenlik duvarı/IDS/IPS/DLP denetimi, veri sızıntısı önleme ve uç nokta izolasyonu."
+    },
+    {
+      "id": "visibility",
+      "name": "Görünürlük",
+      "description": "SIEM/SOC merkezi loglama, tüm ağ trafiğinin izlenebilirliği, anomali ve tehdit avcılığı (threat hunting) kapsamı."
+    },
+    {
+      "id": "bandwidth",
+      "name": "Bant Genişliği",
+      "description": "VPN ağ geçidi kapasite verimliliği, düşük gecikme (RTT), SaaS/video konferans performansı ve ölçeklenebilirlik."
+    }
+  ],
+  "strategies": [
+    {
+      "id": "full_tunnel",
+      "name": "Full Tunnel (Tam Tünel)",
+      "short_name": "Full Tunnel",
+      "routing_model": "0.0.0.0/0 ve ::/0 (Tüm trafik VPN üzerinden)",
+      "scores": {
+        "security": 95,
+        "visibility": 96,
+        "bandwidth": 35
+      },
+      "metrics": {
+        "dns_leak_risk": "Çok Düşük (Kill-switch ile %0)",
+        "avg_saas_latency_ms": 92,
+        "avg_internal_latency_ms": 34,
+        "vpn_gateway_load_pct": 88,
+        "access_control_enforcement": "Merkezi (NGFW + SWG + DLP + IDS/IPS)"
+      },
+      "strengths": [
+        "Tüm internet ve kurumsal trafik merkezi güvenlik duvarı ve IDS/IPS üzerinden geçer.",
+        "DNS sorguları kurumsal DNS çözümleyicisine zorlanarak DNS sızıntısı engellenir.",
+        "SIEM ve SOC ekipleri için %100'e yakın trafik görünürlüğü ve adli bilişim izi sağlar."
+      ],
+      "weaknesses": [
+        "VPN concentrator ve merkez ofis internet hattında ciddi bant genişliği darboğazı oluşturur.",
+        "Hairpinning (tromboning) nedeniyle Zoom, Teams, M365 gibi SaaS servislerinde yüksek gecikme yaşanır.",
+        "Yerel ağ yazıcılarına veya yerel kaynaklara erişim varsayılan olarak kesilir."
+      ],
+      "best_for": [
+        "Yüksek regülasyona tabi finans, savunma ve kamu kurumları",
+        "Güvenilmeyen halka açık Wi-Fi ağlarından bağlanan personel",
+        "Sıkı DLP ve tam trafik kayıt zorunluluğu olan ortamlar"
+      ]
+    },
+    {
+      "id": "split_include",
+      "name": "Split Tunnel — Split-Include (Yalnızca Kurumsal Trafik)",
+      "short_name": "Split-Include",
+      "routing_model": "Yalnızca tanımlı kurumsal IP blokları (örn. 10.10.0.0/16) VPN üzerinden",
+      "scores": {
+        "security": 55,
+        "visibility": 42,
+        "bandwidth": 95
+      },
+      "metrics": {
+        "dns_leak_risk": "Yüksek (NRPT/Split-DNS yoksa %65+)",
+        "avg_saas_latency_ms": 22,
+        "avg_internal_latency_ms": 31,
+        "vpn_gateway_load_pct": 24,
+        "access_control_enforcement": "Kısmi (Yalnızca kurumsal alt ağlar merkezi denetimde)"
+      },
+      "strengths": [
+        "VPN ağ geçidi üzerindeki bant genişliği yükünü %70'e kadar azaltır.",
+        "SaaS, bulut ve video konferans uygulamalarında en düşük gecikme (RTT) ve en yüksek kullanıcı deneyimi sunar.",
+        "Yerel ağ kaynaklarına (yazıcı, yerel cihaz) kesintisiz erişim sağlar."
+      ],
+      "weaknesses": [
+        "İnternet trafiği kurumsal güvenlik duvarını baypas eder; kötü amaçlı site ve C2 trafiği merkezden görülemez.",
+        "Doğru Split-DNS/NRPT yapılmazsa kurumsal alan adları dahi ISP DNS sunucularına sızabilir.",
+        "Ele geçirilen bir istemci, yerel ağ üzerinden kurumsal ağa köprü (dual-homed pivot) oluşturabilir."
+      ],
+      "best_for": [
+        "Bant genişliği kısıtlı VPN altyapısına sahip yüksek SaaS/medya yoğunluklu ekipler",
+        "Güçlü uç nokta EDR/DNS güvenlik katmanı bulunan yazılım geliştirme ekipleri"
+      ]
+    },
+    {
+      "id": "split_exclude",
+      "name": "Split Tunnel — Split-Exclude (Güvenilir SaaS Hariç Tam Tünel)",
+      "short_name": "Split-Exclude",
+      "routing_model": "Güvenilir SaaS IP/uygulamaları hariç tüm trafik VPN üzerinden",
+      "scores": {
+        "security": 78,
+        "visibility": 74,
+        "bandwidth": 76
+      },
+      "metrics": {
+        "dns_leak_risk": "Düşük-Orta (Split-DNS ile %12)",
+        "avg_saas_latency_ms": 28,
+        "avg_internal_latency_ms": 33,
+        "vpn_gateway_load_pct": 46,
+        "access_control_enforcement": "Yüksek (Bilinmeyen tüm internet trafiği merkezi denetimde)"
+      },
+      "strengths": [
+        "Microsoft 365, Zoom, Google Workspace gibi yüksek bant genişliği tüketen güvenilir SaaS trafiğini tünel dışına alarak darboğazı çözer.",
+        "Bilinmeyen ve potansiyel olarak zararlı internet trafiği hala kurumsal güvenlik duvarından geçer.",
+        "Güvenlik, görünürlük ve performans arasında dengeli bir geçiş mimarisi sunar."
+      ],
+      "weaknesses": [
+        "Hariç tutulan SaaS IP listelerinin güncel tutulması operasyonel bakım gerektirir.",
+        "Hariç tutulan bulut servislerindeki veri sızıntısı (CASB/DLP olmadan) merkezden görülemez.",
+        "DNS çözümleme politikaları dikkatli tanımlanmazsa kısmi DNS sızıntısı oluşabilir."
+      ],
+      "best_for": [
+        "Hibrit çalışan orta ve büyük ölçekli kurumsal organizasyonlar",
+        "Video konferans ve bulut üretkenlik araçlarını yoğun kullanan şirketler"
+      ]
+    },
+    {
+      "id": "hybrid_ztna",
+      "name": "Hibrit Dinamik Tünel (Split-Exclude + SASE/ZTNA + Zorunlu DNS)",
+      "short_name": "Hibrit ZTNA",
+      "routing_model": "Uygulama bazlı ZTNA + Bulut SWG/DNS + Kurumsal Split-DNS/NRPT",
+      "scores": {
+        "security": 90,
+        "visibility": 88,
+        "bandwidth": 86
+      },
+      "metrics": {
+        "dns_leak_risk": "Çok Düşük (DoH/DoT + NRPT ile %2)",
+        "avg_saas_latency_ms": 26,
+        "avg_internal_latency_ms": 32,
+        "vpn_gateway_load_pct": 35,
+        "access_control_enforcement": "Uygulama Bazlı Zero Trust + Bulut SWG + EDR"
+      },
+      "strengths": [
+        "En yakın bulut PoP noktası üzerinden güvenlik denetimi yaparak hairpinning gecikmesini ortadan kaldırır.",
+        "Şifreli DNS (DoH/DoT) ve NRPT ile DNS sızıntısını pratikte sıfıra indirir.",
+        "Kullanıcı kimliği, cihaz duruşu (posture) ve uygulama bazlı erişim kontrolü sağlar."
+      ],
+      "weaknesses": [
+        "Geleneksel VPN'e göre mimari kurulum karmaşıklığı ve lisans maliyeti daha yüksektir.",
+        "İstemci tarafında ZTNA/SASE ajanı ve kimlik sağlayıcı (IdP) entegrasyonu gerektirir."
+      ],
+      "best_for": [
+        "Modern bulut-öncelikli (cloud-first) işletmeler",
+        "Hem yüksek güvenlik hem yüksek performans isteyen dağıtık ekipler"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "finance_regulated",
+      "name": "Finans / Bankacılık ve Regüle Kurum",
+      "description": "BDDK/PCI-DSS/KVKK uyumluluğu, sıkı DLP, tam SIEM kayıt zorunluluğu ve sıfır DNS sızıntısı toleransı.",
+      "weights": {
+        "security": 0.50,
+        "visibility": 0.35,
+        "bandwidth": 0.15
+      },
+      "expected_focus": "Maksimum güvenlik ve merkezi görünürlük"
+    },
+    {
+      "id": "hybrid_enterprise",
+      "name": "Hibrit Kurumsal Ofis (M365 / Zoom Yoğun)",
+      "description": "1000+ uzaktan çalışan, yoğun video konferans ve bulut ofis kullanımı, dengeli güvenlik beklentisi.",
+      "weights": {
+        "security": 0.35,
+        "visibility": 0.25,
+        "bandwidth": 0.40
+      },
+      "expected_focus": "Dengeli güvenlik ve yüksek SaaS performansı"
+    },
+    {
+      "id": "cloud_devops",
+      "name": "Yazılım Geliştirme & Bulut/DevOps Ekibi",
+      "description": "Büyük container imajları, CI/CD artefaktları, düşük gecikme gereksinimi ve EDR korumalı uç noktalar.",
+      "weights": {
+        "security": 0.25,
+        "visibility": 0.20,
+        "bandwidth": 0.55
+      },
+      "expected_focus": "Yüksek bant genişliği ve minimum gecikme"
+    },
+    {
+      "id": "zero_trust_modern",
+      "name": "Modern SASE / Zero Trust Dönüşümü",
+      "description": "Dağıtık küresel iş gücü, hem yüksek tehdit görünürlüğü hem düşük gecikme hedefleyen modern mimari.",
+      "weights": {
+        "security": 0.40,
+        "visibility": 0.30,
+        "bandwidth": 0.30
+      },
+      "expected_focus": "Üç boyutta da yüksek skorlu hibrit yaklaşım"
+    }
+  ]
+}
